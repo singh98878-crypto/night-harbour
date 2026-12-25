@@ -28,12 +28,17 @@ addEventListener('blur',()=>autoPause());
 function autoPause(){if(screen==='game'&&!card)paused=true}
 /* ---------- audio ---------- */
 let AC=null,master=null,musicSrc=null;const buf={},raw={};
-function unlock(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();master=AC.createGain();master.connect(AC.destination);
+function unlock(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C({latencyHint:'balanced'});master=AC.createGain();master.connect(AC.destination);
   for(const k in raw)AC.decodeAudioData(raw[k].slice(0),b=>{buf[k]=b;if(k==='music')startMusic()},()=>{})}syncAudio()}
-function startMusic(){if(musicSrc||!buf.music)return;musicSrc=AC.createBufferSource();musicSrc.buffer=buf.music;musicSrc.loop=true;const v=AC.createGain();v.gain.value=.55;musicSrc.connect(v).connect(master);musicSrc.start()}
+function startMusic(){if(musicSrc||!buf.music)return;musicSrc=AC.createBufferSource();musicSrc.buffer=buf.music;musicSrc.loop=true;const v=AC.createGain();v.gain.value=.45;musicSrc.connect(v).connect(master);musicSrc.start()}
 function syncAudio(){if(!AC)return;const on=!save.mute&&platformSound&&!adOpen&&!platformPause&&!hidden;master.gain.value=on?1:0;
  if(on){if(AC.state!=='running')AC.resume().catch(()=>{})}else if(AC.state==='running')AC.suspend().catch(()=>{})}
-function sfx(n,vol){if(!AC||!buf[n]||AC.state!=='running')return;const s=AC.createBufferSource();s.buffer=buf[n];const v=AC.createGain();v.gain.value=vol||.6;s.connect(v).connect(master);s.start()}
+const voices=[];
+function sfx(n,vol){if(!AC||!buf[n]||AC.state!=='running')return;const t=AC.currentTime;
+ if(voices.some(o=>o.n===n&&t-o.t<.08))return;
+ while(voices.length>=2){const o=voices.shift();o.v.gain.setValueAtTime(o.v.gain.value,t);o.v.gain.linearRampToValueAtTime(0,t+.03);o.s.stop(t+.035)}
+ const s=AC.createBufferSource();s.buffer=buf[n];const v=AC.createGain();v.gain.value=(vol||.6)*.48;s.connect(v).connect(master);
+ const o={n,t,s,v};voices.push(o);s.onended=()=>{const i=voices.indexOf(o);if(i>=0)voices.splice(i,1)};s.start()}
 /* ---------- flow ---------- */
 function say(t){hint=t;hintT=time}
 const totalStars=()=>save.stars.reduce((a,b)=>a+(b||0),0);
@@ -253,5 +258,5 @@ async function boot(){
   Promise.all([document.fonts.load('500 16px NH'),document.fonts.load('700 16px NH')]).catch(()=>{}).then(tick)]);
  if(ok){safe(hookAds);platformSound=safe(()=>B.platform.isAudioEnabled)!==false;
   try{const d=await B.storage.get(['nh_save']);let v=Array.isArray(d)?d[0]:d;if(typeof v==='string')v=JSON.parse(v);if(v&&typeof v==='object'){const f=fresh();save=Object.assign(f,v,{up:Object.assign(f.up,v.up),seen:v.seen||{}})}}catch(e){console.warn('load',e)}}
- document.getElementById('load').remove();ready=true;requestAnimationFrame(t=>{frame(t);if(ok)msg('game_ready')})}
+ await new Promise(r=>setTimeout(r,Math.max(0,(window.MIN_LOAD||0)-performance.now())));const L=document.getElementById('load');L.className='done';setTimeout(()=>L.remove(),400);ready=true;requestAnimationFrame(t=>{frame(t);if(ok)msg('game_ready')})}
 boot();

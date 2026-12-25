@@ -10,14 +10,34 @@
 @font-face{font-family:NH;src:url(f700.woff2) format("woff2");font-weight:700}
 html,body{margin:0;height:100%;overflow:hidden;background:#081a30}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#081a30}
-#bar{width:200px;height:8px;border-radius:4px;background:#1d3552;overflow:hidden}
-#bar i{display:block;height:100%;width:0;background:#ffe29a}
+#load{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#050f24,#12355a);transition:opacity .35s;font-family:NH,sans-serif;text-align:center}
+#load.done{opacity:0;pointer-events:none}
+#load svg{position:absolute;inset:0;width:100%;height:100%}
+.beam{transform-origin:180px 352px;animation:sweep 3.2s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
+#load h1{position:absolute;top:9%;left:0;right:0;margin:0;font-weight:700;font-size:min(13vw,8vh);line-height:1.02;letter-spacing:.04em;color:#ffe29a;text-shadow:0 4px 0 #03101f}
+#foot{position:absolute;bottom:6%;left:0;right:0}
+#bar{width:min(220px,56vw);height:8px;margin:0 auto;border-radius:4px;background:#1d3552;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#ffe29a;transition:width .2s}
+#foot p{margin:14px 0 0;color:#9fbbdd;font-size:14px;font-weight:500;letter-spacing:.35em;text-indent:.35em}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="load"><div id="bar"><i></i></div></div>
+<div id="load">
+<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMax meet" overflow="visible" aria-hidden="true">
+ <g fill="#dceaff"><circle cx="40" cy="60" r="1.4"/><circle cx="96" cy="128" r="1"/><circle cx="300" cy="84" r="1.6"/><circle cx="250" cy="40" r="1"/><circle cx="330" cy="200" r="1.1"/><circle cx="22" cy="232" r="1"/><circle cx="180" cy="96" r="1.2"/></g>
+ <g class="beam"><path d="M180 352L-36 -700H396Z" fill="#fff0b8" opacity=".16"/><path d="M180 352L77 -700H283Z" fill="#fff6d2" opacity=".22"/></g>
+ <path d="M-900 452Q-855 440 -810 452T-720 452T-630 452T-540 452T-450 452T-360 452T-270 452T-180 452T-90 452T0 452T90 452T180 452T270 452T360 452T450 452T540 452T630 452T720 452T810 452T900 452T990 452T1080 452T1170 452T1260 452V900H-900Z" fill="#0c2745"/>
+ <path d="M108 462L140 432L218 430L256 462Z" fill="#1c3a4c"/>
+ <path d="M162 434L168 366H192L198 434Z" fill="#f6ecd2"/><path d="M165 402H195L197 418H163Z" fill="#d9604c"/>
+ <rect x="162" y="361" width="36" height="6" fill="#243049"/><rect x="169" y="342" width="22" height="19" fill="#ffe29a"/>
+ <path d="M163 342L180 326L197 342Z" fill="#d9604c"/><circle cx="180" cy="352" r="30" fill="#ffe29a" opacity=".18"/>
+ <path d="M-900 486Q-855 474 -810 486T-720 486T-630 486T-540 486T-450 486T-360 486T-270 486T-180 486T-90 486T0 486T90 486T180 486T270 486T360 486T450 486T540 486T630 486T720 486T810 486T900 486T990 486T1080 486T1170 486T1260 486V900H-900Z" fill="#081d36"/>
+</svg>
+<h1>NIGHT<br>HARBOUR</h1>
+<div id="foot"><div id="bar"><i></i></div><p>WAYFLECT</p></div>
+</div>
 <script src="sim.js"></script>
 <script src="levels.js"></script>
 <script src="game.js"></script>

@@ -6,6 +6,7 @@
   advertisement:{on:off,isRewardedSupported:false,isInterstitialSupported:false},
   storage:{set:(k,v)=>{try{localStorage.setItem(k[0],v[0])}catch(e){}return Promise.resolve()},
    get:k=>{let v=null;try{v=localStorage.getItem(k[0])}catch(e){}return Promise.resolve([v])}}};
+ window.MIN_LOAD=1800;
  /* Android back button: pause, then menu, then leave the app */
  const app=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
  window.goBack=()=>{if(screen==='game'){if(card){save.seen[card]=1;card=null}else if(!paused)paused=true;else screen='menu'}
